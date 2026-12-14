@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>한국항공고등학교 합격자 발표 조회</title>
+<!-- 귀여운 한글 서체 (Jua & Noto Sans KR) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sky-top: #e3f4ff;
+    --sky-bottom: #fff9ee;
+    --card-bg: #ffffff;
+    --primary: #2b8aff;
+    --primary-dark: #166fe0;
+    --mint: #1ec997;
+    --mint-light: #e8fbf5;
+    --peach: #ff7b6b;
+    --peach-light: #fff1ef;
+    --yellow: #ffbe0b;
+    --yellow-light: #fff9e2;
+    --text-dark: #253146;
+    --text-muted: #68768f;
+    --border-soft: #d9ebff;
+    --shadow-cute: 0 12px 28px rgba(43, 138, 255, 0.13);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  body {
+    min-height: 100vh;
+    background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bottom) 100%);
+    background-attachment: fixed;
+    color: var(--text-dark);
+    padding: 36px 16px 56px;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* 배경 구름 장식 */
+  .cloud {
+    position: fixed;
+    background: rgba(255, 255, 255, 0.78);
+    border-radius: 999px;
+    z-index: 0;
+    pointer-events: none;
+  }
+  .cloud::before, .cloud::after {
+    content: '';
+    position: absolute;
+    background: rgba(255, 255, 255, 0.78);
+    border-radius: 50%;
+  }
+  .cloud-1 { width: 120px; height: 42px; top: 45px; left: 6%; animation: drift 18s ease-in-out infinite alternate; }
+  .cloud-1::before { width: 54px; height: 54px; top: -26px; left: 18px; }
+  .cloud-1::after { width: 42px; height: 42px; top: -18px; right: 20px; }
+
+  .cloud-2 { width: 140px; height: 46px; top: 110px; right: 7%; animation: drift 22s ease-in-out infinite alternate-reverse; }
+  .cloud-2::before { width: 60px; height: 60px; top: -28px; left: 24px; }
+  .cloud-2::after { width: 46px; height: 46px; top: -20px; right: 22px; }
+
+  @keyframes drift {
+    from { transform: translateX(-14px); }
+    to { transform: translateX(18px); }
+  }
+
+  .container {
+    max-width: 600px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  /* 상단 학교 헤더 */
+  header {
+    background: linear-gradient(135deg, #ffffff 0%, #f2f8ff 100%);
+    border: 2.5px solid #bfe0ff;
+    border-radius: 28px;
+    padding: 26px 24px 22px;
+    text-align: center;
+    box-shadow: var(--shadow-cute);
+    position: relative;
+  }
+
+  .plane-badge {
+    width: 72px;
+    height: 72px;
+    margin: 0 auto 12px;
+    background: linear-gradient(135deg, #e0f1ff 0%, #fff4d6 100%);
+    border: 3px solid #99ceff;
+    border-radius: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.35rem;
+    box-shadow: 0 6px 14px rgba(43, 138, 255, 0.16);
+    animation: flyBob 2.8s ease-in-out infinite;
+  }
+
+  @keyframes flyBob {
+    0%, 100% { transform: translateY(0) rotate(-3deg); }
+    50% { transform: translateY(-6px) rotate(3deg); }
+  }
+
+  .school-tag {
+    display: inline-block;
+    background: #e6f2ff;
+    color: #166fe0;
+    font-weight: 800;
+    font-size: 0.8rem;
+    padding: 4px 13px;
+    border-radius: 999px;
+    border: 1.5px solid #b8daff;
+    margin-bottom: 8px;
+  }
+
+  header h1 {
+    font-family: 'Jua', sans-serif;
+    font-size: 1.75rem;
+    font-weight: 400;
+    color: #1c2b45;
+    margin-bottom: 6px;
+  }
+
+  header p {
+    font-size: 0.92rem;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  /* 카드 공통 */
+  .card {
+    background: var(--card-bg);
+    border: 2.5px solid var(--border-soft);
+    border-radius: 26px;
+    padding: 26px 24px;
+    box-shadow: var(--shadow-cute);
+  }
+
+  /* 입력 폼 */
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+  }
+
+  .input-box {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .input-box label {
+    font-weight: 800;
+    font-size: 0.92rem;
+    color: #33435e;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .input-box input {
+    width: 100%;
+    padding: 14px 16px;
+    border: 2.5px solid #d5e7ff;
+    border-radius: 16px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--text-dark);
+    background: #fafdff;
+    outline: none;
+    transition: all 0.2s;
+  }
+
+  .input-box input::placeholder {
+    color: #a3b2c9;
+    font-weight: 500;
+  }
+
+  .input-box input:focus {
+    border-color: var(--primary);
+    background: #ffffff;
+    box-shadow: 0 0 0 4px rgba(43, 138, 255, 0.14);
+  }
+
+  .btn-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 6px;
+  }
+
+  button {
+    border: none;
+    border-radius: 18px;
+    padding: 15px 20px;
+    font-size: 1.05rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s, background 0.15s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  button:active {
+    transform: translateY(2px);
+  }
+
+  .btn-check {
+    flex: 1;
+    background: linear-gradient(135deg, #3b96ff 0%, #1d74e8 100%);
+    color: #ffffff;
+    box-shadow: 0 6px 16px rgba(29, 116, 232, 0.32);
+    font-family: 'Jua', sans-serif;
+    font-size: 1.2rem;
+    font-weight: 400;
+    letter-spacing: 0.02em;
+  }
+
+  .btn-check:hover {
+    background: linear-gradient(135deg, #2d89f5 0%, #1665d1 100%);
+    transform: translateY(-2px);
+  }
+
+  .btn-clear {
+    background: #f1f5fb;
+    color: #5b6b85;
+    border: 2px solid #dce6f5;
+    padding: 14px 18px;
+    font-size: 0.92rem;
+  }
+
+  .btn-clear:hover {
+    background: #e5ecf7;
+  }
+
+  /* 결과 카드 (합격 / 불합격 / 미일치) */
+  .result-card {
+    border-radius: 26px;
+    padding: 28px 22px;
+    text-align: center;
+    animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    position: relative;
+    overflow: hidden;
+  }
+
+  @keyframes popIn {
+    0% { opacity: 0; transform: scale(0.9) translateY(10px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  /* 합격 스타일 */
+  .result-pass {
+    background: linear-gradient(180deg, #fffdf2 0%, #eafff7 100%);
+    border: 3px solid #6ee7b7;
+    box-shadow: 0 12px 28px rgba(30, 201, 151, 0.2);
+  }
+
+  .result-pass .result-icon {
+    font-size: 3.4rem;
+    margin-bottom: 8px;
+    display: inline-block;
+    animation: bounceHappy 1.4s ease infinite;
+  }
+
+  @keyframes bounceHappy {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-8px) scale(1.08); }
+  }
+
+  .result-pass .student-info {
+    display: inline-block;
+    background: #ffffff;
+    border: 2px solid #a7f3d0;
+    color: #0f766e;
+    font-weight: 800;
+    font-size: 0.95rem;
+    padding: 5px 16px;
+    border-radius: 999px;
+    margin-bottom: 12px;
+  }
+
+  .result-pass .result-msg {
+    font-family: 'Jua', sans-serif;
+    font-size: 1.55rem;
+    line-height: 1.4;
+    color: #065f46;
+    word-break: keep-all;
+  }
+
+  .result-pass .sub-note {
+    margin-top: 10px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #0d9488;
+  }
+
+  /* 불합격 스타일 */
+  .result-fail {
+    background: linear-gradient(180deg, #fff8f7 0%, #ffefed 100%);
+    border: 3px solid #ffc2ba;
+    box-shadow: 0 10px 24px rgba(255, 123, 107, 0.16);
+  }
+
+  .result-fail .result-icon {
+    font-size: 3rem;
+    margin-bottom: 8px;
+  }
+
+  .result-fail .student-info {
+    display: inline-block;
+    background: #ffffff;
+    border: 2px solid #ffd5cf;
+    color: #b93829;
+    font-weight: 800;
+    font-size: 0.92rem;
+    padding: 5px 15px;
+    border-radius: 999px;
+    margin-bottom: 12px;
+  }
+
+  .result-fail .result-msg {
+    font-family: 'Jua', sans-serif;
+    font-size: 1.45rem;
+    line-height: 1.4;
+    color: #992b1e;
+    word-break: keep-all;
+  }
+
+  /* 입력 오류 / 명단 없음 알림 스타일 */
+  .result-warn {
+    background: #fffbeb;
+    border: 2.5px solid #fde68a;
+    box-shadow: 0 8px 20px rgba(245, 158, 11, 0.12);
+  }
+
+  .result-warn .result-icon {
+    font-size: 2.6rem;
+    margin-bottom: 6px;
+  }
+
+  .result-warn .result-msg {
+    font-family: 'Jua', sans-serif;
+    font-size: 1.25rem;
+    color: #92400e;
+    word-break: keep-all;
+  }
+
+  .result-warn .sub-note {
+    margin-top: 6px;
+    font-size: 0.86rem;
+    color: #b45309;
+    font-weight: 600;
+  }
+
+  /* 꽃가루 파티클 */
+  .confetti-layer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 99;
+    overflow: hidden;
+  }
+
+  .confetti-piece {
+    position: absolute;
+    top: -20px;
+    font-size: 1.3rem;
+    animation: fallConfetti linear forwards;
+  }
+
+  @keyframes fallConfetti {
+    to {
+      transform: translateY(105vh) rotate(540deg);
+      opacity: 0.2;
+    }
+  }
+
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<!-- 배경 구름 -->
+<div class="cloud cloud-1"></div>
+<div class="cloud cloud-2"></div>
+<div class="confetti-layer" id="confetti-layer"></div>
+
+<div class="container">
+  <!-- 상단 학교 헤더 -->
+  <header>
+    <div class="plane-badge">✈️</div>
+    <div class="school-tag">KOREA AVIATION HIGH SCHOOL</div>
+    <h1>한국항공고등학교 합격자 조회</h1>
+    <p>학번과 이름을 입력하고 합격 여부를 확인해 보세요!</p>
+  </header>
+
+  <!-- 조회 입력 카드 -->
+  <section class="card">
+    <form class="form-group" onsubmit="event.preventDefault(); checkResult();">
+      <div class="input-box">
+        <label for="input-id">🎫 학번</label>
+        <input type="text" id="input-id" placeholder="학번을 입력하세요" autocomplete="off" inputmode="numeric">
+      </div>
+
+      <div class="input-box">
+        <label for="input-name">✏️ 이름</label>
+        <input type="text" id="input-name" placeholder="이름을 입력하세요" autocomplete="off">
+      </div>
+
+      <div class="btn-row">
+        <button type="submit" class="btn-check">🔍 합격 여부 확인하기</button>
+        <button type="button" class="btn-clear" onclick="clearForm()">초기화</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- 결과 출력 영역 -->
+  <section id="result-box" class="hidden"></section>
+</div>
+
+<script>
+  const studentRecords = [
+    {"id": "10101", "name": "최종학", "status": "불합격"},
+    {"id": "10102", "name": "남궁연", "status": "합격"}
+  ];
+
+  function checkResult() {
+    const rawId = document.getElementById('input-id').value.trim();
+    const rawName = document.getElementById('input-name').value.trim();
+    const resultBox = document.getElementById('result-box');
+
+    if (!rawId || !rawName) {
+      resultBox.className = 'result-card result-warn';
+      resultBox.innerHTML = `
+        <div class="result-icon">🐣</div>
+        <div class="result-msg">학번과 이름을 모두 입력해 주세요!</div>
+      `;
+      resultBox.classList.remove('hidden');
+      return;
+    }
+
+    const cleanId = rawId.replace(/\s+/g, '');
+    const cleanName = rawName.replace(/\s+/g, '');
+
+    const matched = studentRecords.find(item =>
+      item.id.replace(/\s+/g, '') === cleanId &&
+      item.name.replace(/\s+/g, '') === cleanName
+    );
+
+    if (!matched) {
+      resultBox.className = 'result-card result-warn';
+      resultBox.innerHTML = `
+        <div class="result-icon">🔎</div>
+        <div class="result-msg">최종합격자 명단에 없습니다.</div>
+        <div class="sub-note">입력하신 학번과 이름을 다시 한번 확인해 주세요.</div>
+      `;
+      resultBox.classList.remove('hidden');
+      return;
+    }
+
+    const isPass = matched.status === '합격';
+
+    if (isPass) {
+      resultBox.className = 'result-card result-pass';
+      resultBox.innerHTML = `
+        <div class="result-icon">🎉✈️🎊</div>
+        <div><span class="student-info">${escapeHtml(matched.id)} · ${escapeHtml(matched.name)} 학생</span></div>
+        <div class="result-msg">한국항공고등학교 최종합격을 진심으로 축하합니다.</div>
+        <div class="sub-note">푸른 하늘을 향한 멋진 꿈을 응원합니다! ✨</div>
+      `;
+      resultBox.classList.remove('hidden');
+      launchConfetti();
+    } else {
+      resultBox.className = 'result-card result-fail';
+      resultBox.innerHTML = `
+        <div class="result-icon">🍀</div>
+        <div><span class="student-info">${escapeHtml(matched.id)} · ${escapeHtml(matched.name)} 학생</span></div>
+        <div class="result-msg">최종합격자 명단에 없습니다.</div>
+      `;
+      resultBox.classList.remove('hidden');
+    }
+  }
+
+  function clearForm() {
+    document.getElementById('input-id').value = '';
+    document.getElementById('input-name').value = '';
+    const resultBox = document.getElementById('result-box');
+    resultBox.classList.add('hidden');
+    resultBox.innerHTML = '';
+    document.getElementById('input-id').focus();
+  }
+
+  function launchConfetti() {
+    const layer = document.getElementById('confetti-layer');
+    layer.innerHTML = '';
+    const icons = ['🎉', '✨', '✈️', '🎊', '⭐', '🎈'];
+    for (let i = 0; i < 28; i++) {
+      const el = document.createElement('div');
+      el.className = 'confetti-piece';
+      el.textContent = icons[i % icons.length];
+      el.style.left = Math.random() * 100 + 'vw';
+      el.style.animationDuration = (2.2 + Math.random() * 1.8) + 's';
+      el.style.animationDelay = (Math.random() * 0.4) + 's';
+      layer.appendChild(el);
+    }
+    setTimeout(() => { layer.innerHTML = ''; }, 4500);
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+</script>
+</body>
+</html>
